@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeAI — Keyword Analyzer</title>
+  <meta name="description" content="Analyze your resume against any job description to uncover keyword gaps, boost your ATS score, and land more interviews." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- PDF parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- DOCX parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Resume<span class="logo-accent">AI</span></span>
+      </div>
+      <nav class="header-nav">
+        <a href="#analyzer" class="nav-link">Analyzer</a>
+        <a href="#how-it-works" class="nav-link">How it works</a>
+        <!-- Auth: Signed out state -->
+        <button id="signInBtn" class="btn btn-signin btn-sm" onclick="openAuthModal('login')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Sign In
+        </button>
+        <!-- Auth: Signed in state (hidden by default) -->
+        <div id="userMenuWrap" class="user-menu-wrap" style="display:none;">
+          <button id="userMenuBtn" class="user-avatar-btn" onclick="toggleUserMenu()">
+            <span class="user-avatar" id="userAvatar">?</span>
+            <span class="user-name-short" id="userNameShort">User</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-dropdown-header">
+              <span class="user-dropdown-avatar" id="dropdownAvatar">?</span>
+              <div>
+                <div class="user-dropdown-name" id="dropdownName">User</div>
+                <div class="user-dropdown-email" id="dropdownEmail">user@email.com</div>
+              </div>
+            </div>
+            <div class="user-dropdown-divider"></div>
+            <button class="user-dropdown-item" onclick="viewHistory()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Analysis History
+            </button>
+            <button class="user-dropdown-item user-dropdown-logout" onclick="handleLogout()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        ATS-Optimized Analysis
+      </div>
+      <h1 class="hero-title">
+        Unlock Your <span class="gradient-text">Resume's</span><br />Full Potential
+      </h1>
+      <p class="hero-subtitle">
+        Go beyond keyword matching. Our AI-powered engine analyzes your profile against **30+ top tech companies** to find your perfect career match.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-value">30+</span>
+          <span class="stat-label">Companies</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value">AI</span>
+          <span class="stat-label">Insights</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value">ATS</span>
+          <span class="stat-label">Optimized</span>
+        </div>
+      </div>
+      <a href="#analyzer" class="btn btn-primary btn-lg hero-cta">
+        Analyze My Resume
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section id="how-it-works" class="how-section">
+    <div class="container">
+      <div class="section-label">AI-Powered Process</div>
+      <h2 class="section-title">How it works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-icon">📤</div>
+          <h3>Upload Resume</h3>
+          <p>Drop your resume in PDF, DOCX, or TXT format. We'll parse it instantly.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-icon">🔍</div>
+          <h3>Add Job Context</h3>
+          <p>Paste the job description you're targeting to identify critical keyword gaps.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-icon">🤖</div>
+          <h3>Get AI Matches</h3>
+          <p>See which top tech companies match your unique skill set and how to bridge the gap.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ANALYZER ===== -->
+  <section id="analyzer" class="analyzer-section">
+    <div class="container">
+      <div class="section-label">Live Analyzer</div>
+      <h2 class="section-title">Start your analysis</h2>
+
+      <div class="analyzer-grid">
+        <!-- Input Panel -->
+        <div class="input-panel">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-icon jd-icon">📌</div>
+              <div>
+                <h3 class="panel-title">Job Description</h3>
+                <p class="panel-subtitle">Paste text or upload a file (.txt, .pdf, .docx)</p>
+              </div>
+            </div>
+            <!-- File Upload Zone -->
+            <div class="upload-zone" id="jdUploadZone" data-target="jobDescription">
+              <div class="upload-zone-inner">
+                <span class="upload-icon">📂</span>
+                <span class="upload-text">Drop file here or <label for="jdFileInput" class="upload-browse">browse</label></span>
+                <span class="upload-hint">Supports .txt · .pdf · .docx</span>
+              </div>
+              <input type="file" id="jdFileInput" class="file-input" accept=".txt,.pdf,.docx" />
+            </div>
+            <div class="upload-filename" id="jdFilename"></div>
+            <textarea
+              id="jobDescription"
+              class="textarea"
+              placeholder="Paste the job description here...
+
+Example:
+We are looking for a Senior Software Engineer with experience in React, Node.js, TypeScript, AWS, and REST APIs. The ideal candidate should have strong problem-solving skills and experience with Agile methodologies..."
+              rows="10"
+            ></textarea>
+            <div class="char-count" id="jdCount">0 characters</div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-icon resume-icon">👤</div>
+              <div>
+                <h3 class="panel-title">Your Resume</h3>
+                <p class="panel-subtitle">Paste text or upload a file (.txt, .pdf, .docx)</p>
+              </div>
+            </div>
+            <!-- File Upload Zone -->
+            <div class="upload-zone" id="resumeUploadZone" data-target="resumeText">
+              <div class="upload-zone-inner">
+                <span class="upload-icon">📂</span>
+                <span class="upload-text">Drop file here or <label for="resumeFileInput" class="upload-browse">browse</label></span>
+                <span class="upload-hint">Supports .txt · .pdf · .docx</span>
+              </div>
+              <input type="file" id="resumeFileInput" class="file-input" accept=".txt,.pdf,.docx" />
+            </div>
+            <div class="upload-filename" id="resumeFilename"></div>
+            <textarea
+              id="resumeText"
+              class="textarea"
+              placeholder="Paste your resume content here...
+
+Example:
+Experienced Software Developer with 5 years of expertise in React, JavaScript, Node.js, and cloud technologies. Proficient in building scalable web applications using TypeScript and AWS services..."
+              rows="10"
+            ></textarea>
+            <div class="char-count" id="resumeCount">0 characters</div>
+          </div>
+
+          <button id="analyzeBtn" class="btn btn-primary btn-full analyze-btn">
+            <span class="btn-text">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              Analyze Keywords
+            </span>
+            <span class="btn-loading" style="display:none;">
+              <span class="spinner"></span> Analyzing...
+            </span>
+          </button>
+
+          <button id="clearBtn" class="btn btn-ghost btn-full">Clear All</button>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="results-panel" id="resultsPanel">
+          <!-- Empty State -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">🔍</div>
+            <h3>Ready to analyze</h3>
+            <p>Fill in both fields and click <strong>Analyze Keywords</strong> to see your results here.</p>
+          </div>
+
+          <!-- Results Content (hidden initially) -->
+          <div class="results-content" id="resultsContent" style="display:none;">
+
+            <!-- Score Card -->
+            <div class="score-card" id="scoreCard">
+              <div class="score-header">
+                <div>
+                  <h3 class="score-title">ATS Match Score</h3>
+                  <p class="score-subtitle">Based on keyword alignment</p>
+                </div>
+                <div class="score-badge" id="scoreBadge">—</div>
+              </div>
+              <div class="score-meter-wrap">
+                <div class="score-meter">
+                  <div class="score-fill" id="scoreFill"></div>
+                </div>
+                <span class="score-pct" id="scorePct">0%</span>
+              </div>
+              <div class="score-legend">
+                <span class="legend-item legend-matched"><span></span> Matched</span>
+                <span class="legend-item legend-missing"><span></span> Missing</span>
+                <span class="legend-item legend-partial"><span></span> Partial</span>
+              </div>
+            </div>
+
+            <!-- Keyword Breakdown -->
+            <div class="panel-card keywords-card">
+              <div class="tabs">
+                <button class="tab active" data-tab="matched" id="tab-matched">
+                  ✅ Matched <span class="tab-count" id="matchedCount">0</span>
+                </button>
+                <button class="tab" data-tab="missing" id="tab-missing">
+                  ❌ Missing <span class="tab-count" id="missingCount">0</span>
+                </button>
+                <button class="tab" data-tab="partial" id="tab-partial">
+                  🔶 Partial <span class="tab-count" id="partialCount">0</span>
+                </button>
+              </div>
+              <div class="tab-content" id="tab-content-matched">
+                <div class="keyword-list" id="matchedList"></div>
+              </div>
+              <div class="tab-content" id="tab-content-missing" style="display:none;">
+                <div class="keyword-list" id="missingList"></div>
+              </div>
+              <div class="tab-content" id="tab-content-partial" style="display:none;">
+                <div class="keyword-list" id="partialList"></div>
+              </div>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="panel-card category-card">
+              <h3 class="card-section-title">📊 Keyword Categories</h3>
+              <div id="categoryBreakdown"></div>
+            </div>
+
+            <!-- Tips -->
+            <div class="panel-card tips-card">
+              <h3 class="card-section-title">💡 Improvement Tips</h3>
+              <ul class="tips-list" id="tipsList"></ul>
+            </div>
+
+            <!-- Company Matches CTA -->
+            <div class="panel-card company-cta-card" id="companyCta" style="display:none;">
+              <div class="company-cta-inner">
+                <div class="company-cta-left">
+                  <div class="company-badge">🏢 AI Match</div>
+                  <div>
+                    <h3 class="card-section-title" style="margin-bottom:2px">Suggested Companies</h3>
+                    <p class="panel-subtitle">We found <strong id="companyMatchCount">0</strong> companies that match your resume skills</p>
+                  </div>
+                </div>
+                <a href="/companies" id="viewCompaniesBtn" class="btn btn-primary company-cta-btn">
+                  View Companies
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+              </div>
+              <div class="company-cta-preview" id="companyPreview"></div>
+            </div>
+
+            <!-- AI Company Suggestions -->
+            <div class="panel-card ai-suggestions-card" id="aiSuggestionsCard" style="display:none;">
+              <div class="ai-sug-card-header">
+                <div class="ai-sug-badge">🤖 AI Insights</div>
+                <div>
+                  <h3 class="card-section-title" style="margin-bottom:2px">Company Match Suggestions</h3>
+                  <p class="panel-subtitle">AI-powered analysis comparing your resume against 30+ top companies</p>
+                </div>
+              </div>
+              <div class="ai-suggestions-content" id="aiSuggestionsContent"></div>
+            </div>
+
+            <!-- Highlighted Resume -->
+            <div class="panel-card highlight-card">
+              <h3 class="card-section-title">📝 Resume — Keyword Highlights</h3>
+              <p class="highlight-legend">
+                <span class="hl hl-match">matched</span>
+                <span class="hl hl-partial">partial</span>
+              </p>
+              <div class="highlighted-resume" id="highlightedResume"></div>
+            </div>
+
+            <!-- AI Resume Enhancer -->
+            <div class="panel-card ai-card" id="aiCard">
+              <div class="ai-card-header">
+                <div class="ai-badge">✨ AI</div>
+                <div>
+                  <h3 class="card-section-title" style="margin-bottom:2px">AI Resume Enhancer</h3>
+                  <p class="panel-subtitle">Instantly rewrites your resume to include missing keywords — works 100% offline, no API key needed</p>
+                </div>
+              </div>
+              <button id="aiEnhanceBtn" class="btn btn-primary btn-full ai-enhance-btn">
+                <span class="btn-text">🤖 Enhance My Resume with AI</span>
+                <span class="btn-loading" style="display:none"><span class="spinner"></span> AI is writing...</span>
+              </button>
+              <div class="ai-output" id="aiOutput" style="display:none">
+                <div class="ai-output-header">
+                  <span>🤖 AI-Enhanced Resume</span>
+                  <button class="ai-copy-btn" id="aiCopyBtn">📋 Copy</button>
+                </div>
+                <div class="ai-output-text" id="aiOutputText"></div>
+              </div>
+              <div class="ai-error" id="aiError" style="display:none"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Resume<span class="logo-accent">AI</span></span>
+      </div>
+      <p class="footer-text">Built to help you land your dream job. All analysis is done locally in your browser — your data never leaves your device.</p>
+      <p class="footer-copy">© 2026 ResumeAI. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ===== AUTH MODAL ===== -->
+  <div class="auth-overlay" id="authOverlay" onclick="closeAuthModal(event)">
+    <div class="auth-modal" id="authModal">
+      <button class="auth-close" onclick="closeAuthModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="auth-header">
+        <div class="auth-logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">Resume<span class="logo-accent">AI</span></span>
+        </div>
+        <h2 class="auth-title" id="authTitle">Welcome back</h2>
+        <p class="auth-subtitle" id="authSubtitle">Sign in to save your analysis history and personalize your experience.</p>
+      </div>
+
+      <!-- Toggle Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Create Account</button>
+        <div class="auth-tab-indicator" id="authTabIndicator"></div>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+        <div class="auth-field">
+          <label for="loginEmail">Email</label>
+          <div class="auth-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="loginPassword">Password</label>
+          <div class="auth-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="loginPassword" placeholder="••••••••" required minlength="6" autocomplete="current-password" />
+            <button type="button" class="auth-eye" onclick="togglePasswordVisibility(this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="auth-error" id="loginError"></div>
+        <button type="submit" class="btn btn-primary btn-full auth-submit" id="loginSubmit">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loading" style="display:none"><span class="spinner"></span> Signing in...</span>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form" id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+        <div class="auth-field">
+          <label for="registerName">Full Name</label>
+          <div class="auth-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="registerName" placeholder="John Doe" required minlength="2" autocomplete="name" />
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="registerEmail">Email</label>
+          <div class="auth-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="registerEmail" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="registerPassword">Password</label>
+          <div class="auth-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="registerPassword" placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password" />
+            <button type="button" class="auth-eye" onclick="togglePasswordVisibility(this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="auth-password-strength" id="passwordStrength"></div>
+        </div>
+        <div class="auth-error" id="registerError"></div>
+        <button type="submit" class="btn btn-primary btn-full auth-submit" id="registerSubmit">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-loading" style="display:none"><span class="spinner"></span> Creating...</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <span id="authFooterText">Don't have an account?</span>
+        <button class="auth-footer-link" id="authFooterLink" onclick="switchAuthTab(this.dataset.target)" data-target="register">Create one</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY MODAL ===== -->
+  <div class="auth-overlay" id="historyOverlay" onclick="closeHistoryModal(event)">
+    <div class="auth-modal history-modal">
+      <button class="auth-close" onclick="closeHistoryModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="auth-header">
+        <h2 class="auth-title">📊 Analysis History</h2>
+        <p class="auth-subtitle">Your recent resume analysis results</p>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-loading"><span class="spinner"></span> Loading history...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

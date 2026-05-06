@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suggested Companies — ResumeAI</title>
+  <meta name="description" content="Discover companies that match your resume skills. AI-powered company matching based on your keyword analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ============================================================
+       COMPANIES PAGE — Dedicated Styles
+       ============================================================ */
+    .companies-hero {
+      padding: 100px 0 40px;
+      text-align: center;
+      position: relative;
+    }
+    .companies-hero-inner {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .companies-hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+    .companies-hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 20px;
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      transition: all 0.25s ease;
+      margin-bottom: 32px;
+    }
+    .back-link:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hov);
+      background: var(--bg-card);
+    }
+    .back-link svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Filter & Sort Bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+      padding: 16px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+    }
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .filter-btn:hover {
+      color: var(--text-secondary);
+      border-color: var(--border-hov);
+    }
+    .filter-btn.active {
+      background: rgba(124, 92, 252, 0.15);
+      color: var(--text-primary);
+      border-color: rgba(124, 92, 252, 0.4);
+    }
+    .sort-select {
+      padding: 7px 14px;
+      border-radius: var(--radius-xs);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+    .sort-select:focus {
+      border-color: rgba(124, 92, 252, 0.5);
+    }
+    .results-count {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Company Grid */
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+      margin-bottom: 60px;
+    }
+
+    /* Enhanced card for dedicated page */
+    .company-page-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .company-page-item::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px;
+      height: 100%;
+      border-radius: 4px 0 0 4px;
+      transition: width 0.3s ease;
+    }
+    .company-page-item:hover {
+      border-color: var(--border-hov);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .company-page-item:hover::before {
+      width: 6px;
+    }
+
+    .cp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .cp-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    .cp-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .cp-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .cp-industry {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .cp-pct {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .cp-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 16px;
+      flex: 1;
+    }
+
+    .cp-bar-wrap {
+      margin-bottom: 14px;
+    }
+    .cp-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .cp-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50px;
+      overflow: hidden;
+    }
+    .cp-bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+
+    .cp-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 18px;
+    }
+    .cp-skill {
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: 1px solid rgba(34, 211, 167, 0.25);
+      color: #22d3a7;
+      background: rgba(34, 211, 167, 0.06);
+      transition: transform 0.2s;
+    }
+    .cp-skill:hover { transform: scale(1.06); }
+    .cp-skill-more {
+      border-color: var(--border);
+      color: var(--text-muted);
+      background: transparent;
+    }
+
+    .cp-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: auto;
+    }
+    .cp-careers-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 20px;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .cp-careers-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      filter: brightness(1.15);
+    }
+    .cp-careers-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    .cp-match-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Empty state */
+    .companies-empty {
+      text-align: center;
+      padding: 80px 24px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .companies-empty .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .companies-empty h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .companies-empty p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    /* Staggered animation */
+    .company-page-item { animation: fadeUp 0.5s ease both; }
+    .company-page-item:nth-child(1) { animation-delay: 0.05s; }
+    .company-page-item:nth-child(2) { animation-delay: 0.1s; }
+    .company-page-item:nth-child(3) { animation-delay: 0.15s; }
+    .company-page-item:nth-child(4) { animation-delay: 0.2s; }
+    .company-page-item:nth-child(5) { animation-delay: 0.25s; }
+    .company-page-item:nth-child(6) { animation-delay: 0.3s; }
+    .company-page-item:nth-child(7) { animation-delay: 0.35s; }
+    .company-page-item:nth-child(8) { animation-delay: 0.4s; }
+    .company-page-item:nth-child(9) { animation-delay: 0.45s; }
+    .company-page-item:nth-child(10){ animation-delay: 0.5s; }
+
+    @media (max-width: 900px) {
+      .company-grid { grid-template-columns: 1fr; }
+      .controls-bar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Resume<span class="logo-accent">AI</span></span>
+      </a>
+      <nav class="header-nav">
+        <a href="/" class="nav-link">Analyzer</a>
+        <a href="/companies" class="nav-link" style="color:var(--text-primary)">Companies</a>
+        <a href="/#analyzer" class="btn btn-primary btn-sm">New Analysis</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="companies-hero">
+    <div class="container companies-hero-inner">
+      <a href="/" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to Analyzer
+      </a>
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        AI-Powered Matching
+      </div>
+      <h1 class="companies-hero-title">
+        Companies That <span class="gradient-text">Match You</span>
+      </h1>
+      <p class="companies-hero-subtitle">
+        Based on your resume skills, here are the companies looking for people like you.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <section class="analyzer-section" style="padding-top:0;">
+    <div class="container">
+
+      <!-- Empty State (shown when no data) -->
+      <div class="companies-empty" id="companiesEmpty" style="display:none;">
+        <span class="empty-icon">🔍</span>
+        <h2>No Analysis Found</h2>
+        <p>Run a resume analysis first to see which companies match your skills. Your results will appear here automatically.</p>
+        <a href="/#analyzer" class="btn btn-primary btn-lg">
+          Analyze My Resume
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="controls-bar" id="controlsBar" style="display:none;">
+        <div class="controls-left">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="tech">Technology</button>
+          <button class="filter-btn" data-filter="consulting">Consulting</button>
+          <button class="filter-btn" data-filter="fintech">Fintech</button>
+          <button class="filter-btn" data-filter="other">Other</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="results-count" id="resultsCount">0 companies</span>
+          <select class="sort-select" id="sortSelect">
+            <option value="match-desc">Highest Match</option>
+            <option value="match-asc">Lowest Match</option>
+            <option value="name-asc">A — Z</option>
+            <option value="name-desc">Z — A</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Company Grid -->
+      <div class="company-grid" id="companyGrid"></div>
+
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="/" class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Resume<span class="logo-accent">AI</span></span>
+      </a>
+      <p class="footer-text">Built to help you land your dream job. All analysis is done locally — your data never leaves your device.</p>
+      <p class="footer-copy">&copy; 2026 ResumeAI. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+  "use strict";
+
+  // ---------------------------------------------------------------------------
+  // Load data from sessionStorage
+  // ---------------------------------------------------------------------------
+  var allCompanies = [];
+  try {
+    var raw = sessionStorage.getItem("resumeai_companies");
+    if (raw) allCompanies = JSON.parse(raw);
+  } catch (_) {}
+
+  var emptyEl    = document.getElementById("companiesEmpty");
+  var controlsEl = document.getElementById("controlsBar");
+  var gridEl     = document.getElementById("companyGrid");
+  var countEl    = document.getElementById("resultsCount");
+  var sortEl     = document.getElementById("sortSelect");
+
+  if (!allCompanies.length) {
+    emptyEl.style.display = "block";
+    controlsEl.style.display = "none";
+  } else {
+    emptyEl.style.display = "none";
+    controlsEl.style.display = "flex";
+    renderCompanies(allCompanies);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Render company cards
+  // ---------------------------------------------------------------------------
+  function renderCompanies(companies) {
+    gridEl.innerHTML = "";
+    countEl.textContent = companies.length + " compan" + (companies.length === 1 ? "y" : "ies");
+
+    companies.forEach(function(c, idx) {
+      var pctColor;
+      if (c.match_pct >= 60) pctColor = "#22d3a7";
+      else if (c.match_pct >= 35) pctColor = "#a78bfa";
+      else pctColor = "#f59e0b";
+
+      var skillsHtml = "";
+      var showSkills = c.matched_skills.slice(0, 6);
+      showSkills.forEach(function(s) {
+        skillsHtml += "<span class='cp-skill'>" + s + "</span>";
+      });
+      if (c.matched_skills.length > 6) {
+        skillsHtml += "<span class='cp-skill cp-skill-more'>+" + (c.matched_skills.length - 6) + " more</span>";
+      }
+
+      var card = document.createElement("div");
+      card.className = "company-page-item";
+      card.style.animationDelay = (idx * 0.06) + "s";
+
+      card.innerHTML =
+        "<style>.cpi-" + c.company.replace(/[^a-zA-Z0-9]/g, '') + "::before{background:" + c.color + "!important}</style>" +
+        "<div class='cp-top'>" +
+          "<div class='cp-info'>" +
+            "<div class='cp-icon' style='background:" + c.color + "18;'>" + c.icon + "</div>" +
+            "<div>" +
+              "<div class='cp-name'>" + c.company + "</div>" +
+              "<div class='cp-industry'>" + c.industry + "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div class='cp-pct' style='color:" + pctColor + "'>" + c.match_pct + "%</div>" +
+        "</div>" +
+        "<div class='cp-desc'>" + c.description + "</div>" +
+        "<div class='cp-bar-wrap'>" +
+          "<div class='cp-bar-label'>" +
+            "<span>Skills Match</span>" +
+            "<span>" + c.matched_count + " / " + c.total_skills + "</span>" +
+          "</div>" +
+          "<div class='cp-bar'>" +
+            "<div class='cp-bar-fill' style='background:" + pctColor + "' data-pct='" + c.match_pct + "'></div>" +
+          "</div>" +
+        "</div>" +
+        "<div class='cp-skills'>" + skillsHtml + "</div>" +
+        "<div class='cp-actions'>" +
+          "<a href='" + c.careers_url + "' target='_blank' rel='noopener' class='cp-careers-btn' style='background:" + c.color + "'>" +
+            "View Careers" +
+            "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5'><path d='M7 17L17 7M17 7H7M17 7v10'/></svg>" +
+          "</a>" +
+          "<span class='cp-match-label'>" + c.matched_count + "/" + c.total_skills + " skills matched</span>" +
+        "</div>";
+
+      card.classList.add("cpi-" + c.company.replace(/[^a-zA-Z0-9]/g, ''));
+      gridEl.appendChild(card);
+    });
+
+    // Animate bars
+    requestAnimationFrame(function() {
+      document.querySelectorAll(".cp-bar-fill").forEach(function(bar) {
+        bar.style.width = bar.dataset.pct + "%";
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Filtering
+  // ---------------------------------------------------------------------------
+  var filterMap = {
+    "all":        function() { return true; },
+    "tech":       function(c) { return /technology|software|design|data|semi|stream|music/i.test(c.industry); },
+    "consulting": function(c) { return /consult|service|professional/i.test(c.industry); },
+    "fintech":    function(c) { return /fin|pay|crypto|bank/i.test(c.industry); },
+    "other":      function(c) {
+      return !/technology|software|design|data|semi|stream|music|consult|service|professional|fin|pay|crypto|bank/i.test(c.industry);
+    },
+  };
+
+  document.querySelectorAll(".filter-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      applyFilterSort();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Sorting
+  // ---------------------------------------------------------------------------
+  sortEl.addEventListener("change", function() {
+    applyFilterSort();
+  });
+
+  function applyFilterSort() {
+    var activeFilter = document.querySelector(".filter-btn.active").dataset.filter;
+    var filtered = allCompanies.filter(filterMap[activeFilter] || filterMap.all);
+
+    var sortVal = sortEl.value;
+    if (sortVal === "match-desc") filtered.sort(function(a,b) { return b.match_pct - a.match_pct; });
+    else if (sortVal === "match-asc") filtered.sort(function(a,b) { return a.match_pct - b.match_pct; });
+    else if (sortVal === "name-asc") filtered.sort(function(a,b) { return a.company.localeCompare(b.company); });
+    else if (sortVal === "name-desc") filtered.sort(function(a,b) { return b.company.localeCompare(a.company); });
+
+    renderCompanies(filtered);
+  }
+
+  </script>
+</body>
+</html>
