@@ -1,0 +1,4 @@
+.firebase/
+.vscode/
+*.db
+__pycache__/
